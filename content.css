@@ -1,0 +1,80 @@
+.li2img-container {
+  position: relative;
+}
+
+.li2img-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.2s ease;
+  z-index: 10;
+  padding: 0;
+}
+
+.li2img-container:hover .li2img-btn,
+.li2img-btn:focus {
+  opacity: 1;
+}
+
+.li2img-btn:hover {
+  background: rgba(0, 119, 181, 0.9);
+}
+
+.li2img-btn svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.li2img-btn.li2img-downloading {
+  opacity: 1;
+  background: rgba(0, 119, 181, 0.9);
+  pointer-events: none;
+}
+
+.li2img-btn.li2img-done {
+  opacity: 1;
+  background: rgba(40, 167, 69, 0.9);
+}
+
+.li2img-btn.li2img-done svg {
+  display: none;
+}
+
+.li2img-btn.li2img-done::after {
+  content: "\2713";
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Spinner for downloading state */
+.li2img-btn.li2img-downloading svg {
+  display: none;
+}
+
+.li2img-btn.li2img-downloading::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: li2img-spin 0.6s linear infinite;
+}
+
+@keyframes li2img-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

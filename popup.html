@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="header">
+    <h1>LinkedIn2Images</h1>
+    <div class="header-actions">
+      <button id="rescan-btn" title="Rescan page">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+      </button>
+      <button id="select-all-btn" title="Select all">All</button>
+    </div>
+  </div>
+
+  <div id="not-linkedin" class="message" style="display:none;">
+    <p>Navigate to <strong>linkedin.com</strong> to detect images.</p>
+  </div>
+
+  <div id="no-images" class="message" style="display:none;">
+    <p>No images detected on this page.</p>
+    <p class="hint">Try scrolling through the feed, then click rescan.</p>
+  </div>
+
+  <div id="image-grid" class="image-grid"></div>
+
+  <div id="footer" class="footer" style="display:none;">
+    <span id="selected-count">0 selected</span>
+    <button id="download-btn" class="download-btn" disabled>Download Selected</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
