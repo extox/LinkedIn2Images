@@ -1,5 +1,7 @@
 # LinkedIn2Images
 
+**English** | [한국어](README.ko.md)
+
 A Chrome / Microsoft Edge extension that downloads images from LinkedIn posts and saves each post's text as a Markdown file next to the image.
 
 ## Features
