@@ -130,6 +130,9 @@
       }
       el = el.parentElement;
     }
+    // Newer pages (e.g. profile "Featured") wrap the image in a link to the post
+    const link = findPostLink(img);
+    if (link) return link.getAttribute("href").match(POST_URN_RE)[0].split(":").pop();
     // Fallback: hash the URL
     const url = getImageUrl(img) || "";
     let hash = 0;
@@ -172,17 +175,59 @@
   const BLOCK_TAGS = new Set(["P", "DIV", "LI", "UL", "OL", "H1", "H2", "H3", "H4", "H5", "H6"]);
   const SKIP_TAGS = new Set(["button", "script", "style", "svg", "img", "video"]);
 
+  function findPostLink(img) {
+    for (let el = img; el; el = el.parentElement) {
+      if (el.tagName === "A" && POST_URN_RE.test(el.getAttribute("href") || "")) return el;
+    }
+    return null;
+  }
+
+  // { root, urn, fromLink } for the post containing img, or null.
   function findPostRoot(img) {
+    // Feed posts carry the post URN in a data attribute
     let el = img;
     for (let i = 0; i < 25 && el; i++) {
       for (const attr of ["data-urn", "data-entity-urn", "data-id"]) {
         const match = (el.getAttribute(attr) || "").match(POST_URN_RE);
-        if (match) return { root: el, urn: match[0] };
+        if (match) return { root: el, urn: match[0], fromLink: false };
       }
       el = el.parentElement;
     }
+    // Newer pages (e.g. profile "Featured") use hashed class names and no URN
+    // attributes, but wrap the image in a link to the post; the card around
+    // that link holds the post text.
+    const link = findPostLink(img);
+    if (link) {
+      return {
+        root: link.closest("[role='listitem'], li") || link.parentElement,
+        urn: link.getAttribute("href").match(POST_URN_RE)[0],
+        fromLink: true,
+      };
+    }
     const root = img.closest(".feed-shared-update-v2, [role='article'], article");
-    return root ? { root, urn: "" } : null;
+    return root ? { root, urn: "", fromLink: false } : null;
+  }
+
+  // For cards without semantic class names: the element holding the most
+  // direct text (mentions inside it are links, so links themselves and
+  // anything inside a link or button are skipped as candidates).
+  function findLongestTextBlock(root) {
+    let best = null;
+    let bestLen = 0;
+    for (const el of root.querySelectorAll("*")) {
+      if (SKIP_TAGS.has(el.localName) || isInComments(el, root)) continue;
+      const wrapper = el.closest("a, button");
+      if (wrapper && root.contains(wrapper)) continue;
+      let own = 0;
+      for (const node of el.childNodes) {
+        if (node.nodeType === Node.TEXT_NODE) own += node.textContent.trim().length;
+      }
+      if (own > bestLen) {
+        best = el;
+        bestLen = own;
+      }
+    }
+    return best;
   }
 
   function isInComments(el, root) {
@@ -295,8 +340,10 @@
     const found = findPostRoot(img);
     if (!found) return null;
 
-    const { root, urn } = found;
-    const textEl = findPostTextElement(root);
+    const { root, urn, fromLink } = found;
+    // The longest-text fallback is only for link-found cards: on feed posts
+    // without text it would pick up the author's headline instead.
+    const textEl = findPostTextElement(root) || (fromLink ? findLongestTextBlock(root) : null);
     const authorLink = firstMatch(root, AUTHOR_LINK_SELECTORS);
     const post = {
       url: urn ? `https://www.linkedin.com/feed/update/${urn}/` : "",
