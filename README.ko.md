@@ -4,6 +4,8 @@
 
 LinkedIn 게시물의 이미지를 내려받고, 게시물 글을 이미지 옆에 Markdown 파일로 함께 저장하는 Chrome / Microsoft Edge 확장 프로그램입니다.
 
+![LinkedIn 게시물 이미지 위의 다운로드 버튼](docs/images/download-button.png)
+
 ## 기능
 
 - **원클릭 다운로드**: LinkedIn 게시물 이미지에 마우스를 올리면 오른쪽 위에 다운로드 버튼이 나타납니다.
@@ -59,6 +61,10 @@ Downloads/LinkedIn2Images/
 - 그 뒤의 번호로 같은 게시물의 이미지를 구분합니다.
 - 같은 이름의 파일이 이미 있으면 이미지 이름에 ` (1)`이 붙고, `.md` 파일도 같은 이름으로 저장됩니다.
 - 게시물에 속하지 않은 이미지(배너 등)는 `.md` 없이 이미지만 저장됩니다.
+
+LinkedIn 게시물(왼쪽)과 저장된 `.md` 파일·이미지(오른쪽):
+
+![LinkedIn 게시물과 저장된 Markdown 파일, 이미지](docs/images/saved-markdown.png)
 
 `.md` 파일 예시:
 

@@ -4,6 +4,8 @@
 
 A Chrome / Microsoft Edge extension that downloads images from LinkedIn posts and saves each post's text as a Markdown file next to the image.
 
+![Download button on a LinkedIn post image](docs/images/download-button.png)
+
 ## Features
 
 - **One-click download** — hover over an image in a LinkedIn post and click the download button in its top-right corner.
@@ -59,6 +61,10 @@ Downloads/LinkedIn2Images/
 - The number after it tells images from the same post apart.
 - If a file with the same name already exists, ` (1)` is added to the image's name, and its `.md` file gets the same name.
 - An image that isn't part of a post (e.g. a banner) is saved without a `.md` file.
+
+The post on LinkedIn (left) and the saved `.md` file and image (right):
+
+![A LinkedIn post next to its saved Markdown file and image](docs/images/saved-markdown.png)
 
 Example `.md` file:
 
