@@ -1,6 +1,5 @@
-.li2img-container {
-  position: relative;
-}
+/* .li2img-container gets position: relative from content.js only when it was
+   static, so LinkedIn's own absolute/fixed layouts are left alone. */
 
 .li2img-btn {
   position: absolute;

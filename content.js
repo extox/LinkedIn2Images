@@ -88,11 +88,12 @@
     return false;
   }
 
-  function isUIElement(img) {
-    const src = (img.getAttribute("src") || img.src || "").toLowerCase();
-    // Skip data URIs, tracking pixels, UI icons
+  // Judged by the URL that would be downloaded (not the raw src), so a lazy
+  // image whose src is still a data: placeholder isn't mistaken for UI.
+  function isUIElement(img, url) {
+    const src = url.toLowerCase();
+    // Skip tracking pixels, UI icons
     if (
-      src.startsWith("data:") ||
       src.includes("/tracking/") ||
       src.includes("/beacon/") ||
       src.includes("static-exp") ||
@@ -442,7 +443,7 @@
 
   // ── Button Creation ──
 
-  function createDownloadButton(img, imageUrl) {
+  function createDownloadButton(img) {
     const btn = document.createElement("button");
     btn.className = "li2img-btn";
     btn.title = "Download image";
@@ -454,6 +455,9 @@
       e.stopImmediatePropagation();
 
       if (btn.classList.contains("li2img-downloading")) return;
+      // Read the URL now: LinkedIn may have swapped the image since the button was added
+      const imageUrl = getImageUrl(img);
+      if (!imageUrl) return;
       btn.classList.add("li2img-downloading");
 
       const postId = extractPostId(img);
@@ -522,78 +526,79 @@
     }
     parent.classList.add("li2img-container");
 
-    const btn = createDownloadButton(img, imageUrl);
+    const btn = createDownloadButton(img);
     parent.appendChild(btn);
     log("Added button for:", imageUrl.substring(0, 100));
   }
 
   // ── Core Scan ──
 
+  const MIN_WIDTH = 150;
+  const MIN_HEIGHT = 100;
+
+  // One shared observer for images that aren't rendered yet (0×0); each is
+  // checked again once it scrolls into view. observe() on an image that is
+  // already observed is a no-op, so repeated scans don't pile up observers.
+  const visibilityObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        visibilityObserver.unobserve(entry.target);
+        setTimeout(() => evaluateImage(entry.target, { fromVisibility: true }), 200);
+      }
+    },
+    { threshold: 0.1 }
+  );
+
+  // Adds a download button if img qualifies. Returns why it did or didn't.
+  function evaluateImage(img, { fromVisibility = false } = {}) {
+    if (img.hasAttribute(PROCESSED_ATTR) || !img.isConnected) return "done";
+    const url = getImageUrl(img);
+    if (!url) return "noUrl";
+    if (isUIElement(img, url)) return "ui";
+    if (isProfileOrIcon(img)) return "profile";
+
+    const { width, height } = img.getBoundingClientRect();
+    if (width >= MIN_WIDTH && height >= MIN_HEIGHT) {
+      wrapImageWithOverlay(img, url);
+      return "added";
+    }
+    // Not rendered yet: check again when visible. Not re-armed from the
+    // visibility callback itself, or a visible 0×0 image would loop forever.
+    if (width === 0 && height === 0 && !fromVisibility) {
+      visibilityObserver.observe(img);
+      return "hidden";
+    }
+    return "tooSmall";
+  }
+
+  function scanImages(imgs) {
+    const counts = {};
+    for (const img of imgs) {
+      const result = evaluateImage(img);
+      counts[result] = (counts[result] || 0) + 1;
+    }
+    if (counts.added) log(`Scan: ${counts.added} new images found.`, counts);
+  }
+
   function scanForImages() {
-    let found = 0;
-    let skipped = { noUrl: 0, profile: 0, ui: 0, tooSmall: 0 };
+    scanImages(document.querySelectorAll("img"));
+  }
 
-    document.querySelectorAll("img").forEach((img) => {
-      if (img.hasAttribute(PROCESSED_ATTR)) return;
+  // Images from DOM changes are batched and checked at most every 500 ms
+  // (a throttle, so a constantly changing page can't postpone it forever).
+  const queuedImages = new Set();
+  let queueTimer = null;
 
-      const url = getImageUrl(img);
-      if (!url) {
-        skipped.noUrl++;
-        return;
-      }
-
-      if (isUIElement(img)) {
-        skipped.ui++;
-        return;
-      }
-
-      if (isProfileOrIcon(img)) {
-        skipped.profile++;
-        return;
-      }
-
-      // Check displayed size
-      const rect = img.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-
-      if (w >= 150 && h >= 100) {
-        wrapImageWithOverlay(img, url);
-        found++;
-      } else if (w === 0 && h === 0) {
-        // Not yet rendered — use IntersectionObserver
-        skipped.tooSmall++;
-        const io = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                io.disconnect();
-                setTimeout(() => {
-                  if (!img.hasAttribute(PROCESSED_ATTR)) {
-                    const r = img.getBoundingClientRect();
-                    if (r.width >= 150 && r.height >= 100) {
-                      const u = getImageUrl(img);
-                      if (u && !isUIElement(img) && !isProfileOrIcon(img)) {
-                        wrapImageWithOverlay(img, u);
-                      }
-                    }
-                  }
-                }, 200);
-              }
-            }
-          },
-          { threshold: 0.1 }
-        );
-        io.observe(img);
-      } else {
-        skipped.tooSmall++;
-      }
-    });
-
-    log(
-      `Scan: ${found} new images found.`,
-      `Skipped: ${skipped.noUrl} no-url, ${skipped.ui} ui, ${skipped.profile} profile, ${skipped.tooSmall} too-small`
-    );
+  function queueImages(imgs) {
+    for (const img of imgs) queuedImages.add(img);
+    if (queueTimer) return;
+    queueTimer = setTimeout(() => {
+      queueTimer = null;
+      const batch = [...queuedImages];
+      queuedImages.clear();
+      scanImages(batch);
+    }, 500);
   }
 
   // ── Collect images for popup ──
@@ -676,31 +681,33 @@
   });
 
   // ── MutationObserver ──
+  // Only images that were added, or whose source changed (lazy loading swaps
+  // src / srcset / data-delayed-url), are checked; not every image on the page.
 
-  let scanTimeout = null;
-
-  function debouncedScan() {
-    if (scanTimeout) clearTimeout(scanTimeout);
-    scanTimeout = setTimeout(() => scanForImages(), 800);
-  }
+  const IMAGE_SOURCE_ATTRS = ["src", "srcset", "data-delayed-url"];
 
   const observer = new MutationObserver((mutations) => {
-    let hasNewNodes = false;
+    const imgs = [];
     for (const mutation of mutations) {
-      for (const node of mutation.addedNodes) {
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          if (node.tagName === "IMG" || node.querySelector?.("img")) {
-            hasNewNodes = true;
-            break;
-          }
-        }
+      if (mutation.type === "attributes") {
+        if (mutation.target.tagName === "IMG") imgs.push(mutation.target);
+        continue;
       }
-      if (hasNewNodes) break;
+      for (const node of mutation.addedNodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue;
+        if (node.tagName === "IMG") imgs.push(node);
+        else imgs.push(...node.querySelectorAll("img"));
+      }
     }
-    if (hasNewNodes) debouncedScan();
+    if (imgs.length) queueImages(imgs);
   });
 
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: IMAGE_SOURCE_ATTRS,
+  });
 
   // ── SPA Navigation ──
 

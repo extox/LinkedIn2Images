@@ -3,6 +3,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const footer = document.getElementById("footer");
   const notLinkedin = document.getElementById("not-linkedin");
   const noImages = document.getElementById("no-images");
+  const reloadNeeded = document.getElementById("reload-needed");
+  const reloadBtn = document.getElementById("reload-btn");
   const selectedCount = document.getElementById("selected-count");
   const downloadBtn = document.getElementById("download-btn");
   const rescanBtn = document.getElementById("rescan-btn");
@@ -17,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderImages() {
     grid.innerHTML = "";
+    reloadNeeded.style.display = "none";
 
     if (images.length === 0) {
       noImages.style.display = "";
@@ -65,12 +68,25 @@ document.addEventListener("DOMContentLoaded", () => {
     downloadBtn.disabled = count === 0;
   }
 
+  // No content script answering means the tab was opened before the
+  // extension was installed or reloaded: it only needs a page reload.
+  function showLoadFailure(noContentScript) {
+    grid.innerHTML = "";
+    footer.style.display = "none";
+    if (noContentScript) {
+      noImages.style.display = "none";
+      reloadNeeded.style.display = "";
+    } else {
+      reloadNeeded.style.display = "none";
+      noImages.style.display = "";
+    }
+  }
+
   function loadImages(tabId) {
     grid.innerHTML = '<div class="loading">Scanning...</div>';
     chrome.tabs.sendMessage(tabId, { action: "getImages" }, (response) => {
       if (chrome.runtime.lastError || !response) {
-        grid.innerHTML = "";
-        noImages.style.display = "";
+        showLoadFailure(!!chrome.runtime.lastError);
         return;
       }
       images = deduplicateImages(response.images || []);
@@ -100,13 +116,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadImages(tab.id);
 
+    reloadBtn.addEventListener("click", () => {
+      chrome.tabs.reload(tab.id);
+      window.close();
+    });
+
     // Rescan button
     rescanBtn.addEventListener("click", () => {
       grid.innerHTML = '<div class="loading">Rescanning...</div>';
       chrome.tabs.sendMessage(tab.id, { action: "rescan" }, (response) => {
         if (chrome.runtime.lastError || !response) {
-          grid.innerHTML = "";
-          noImages.style.display = "";
+          showLoadFailure(!!chrome.runtime.lastError);
           return;
         }
         images = deduplicateImages(response.images || []);
