@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-LinkedIn 게시물의 이미지를 내려받고, 게시물 글을 이미지 옆에 Markdown 파일로 함께 저장하는 Chrome / Microsoft Edge 확장 프로그램입니다.
+LinkedIn 게시물의 이미지를 내려받고, 게시물 글을 이미지 옆에 Markdown 파일로 함께 저장하는 Chrome / Microsoft Edge 확장 프로그램입니다. 브라우저에서는 **Image & Post Saver for LinkedIn**이라는 이름으로 표시됩니다.
 
 ![LinkedIn 게시물 이미지 위의 다운로드 버튼](docs/images/download-button.png)
 
@@ -39,7 +39,7 @@ LinkedIn 게시물의 이미지를 내려받고, 게시물 글을 이미지 옆�
 ### 여러 장 한 번에 받기
 
 1. 원하는 이미지가 로드되도록 피드를 스크롤합니다.
-2. 툴바의 LinkedIn2Images 아이콘을 누릅니다. 감지된 이미지가 모두 선택된 상태로 열립니다.
+2. 툴바의 확장 프로그램 아이콘(Image & Post Saver)을 누릅니다. 감지된 이미지가 모두 선택된 상태로 열립니다.
 3. 이미지를 눌러 선택을 바꾸거나, **All**로 전체 선택·해제하거나, 새로고침 버튼으로 새 이미지를 다시 찾습니다.
 4. **Download Selected**를 누릅니다.
 
@@ -91,11 +91,9 @@ saved_at: "2026-11-28T08:27:29.980Z"
 | 권한 | 용도 |
 |---|---|
 | `downloads` | 이미지와 Markdown 파일 저장 |
-| `activeTab` | 팝업이 현재 탭의 이미지를 읽음 |
-| `https://www.linkedin.com/*` | LinkedIn 페이지에서 콘텐츠 스크립트 실행 |
-| `https://media.licdn.com/*` | LinkedIn 이미지 서버 |
+| `https://www.linkedin.com/*` | LinkedIn 페이지에서 다운로드 버튼을 추가하고, 저장하는 게시물의 글을 읽음 |
 
-모든 처리는 브라우저 안에서만 이뤄집니다. 확장 프로그램은 어떤 데이터도 외부로 보내지 않으며, 네트워크 요청은 이미지 다운로드뿐입니다.
+모든 처리는 브라우저 안에서만 이뤄집니다. 확장 프로그램은 어떤 데이터도 외부로 보내지 않으며, 네트워크 요청은 이미지 다운로드뿐입니다. 자세한 내용은 [개인정보 처리방침](PRIVACY.md)을 참고하세요.
 
 ## 한계
 
@@ -108,6 +106,8 @@ saved_at: "2026-11-28T08:27:29.980Z"
 ## 개발
 
 빌드 과정이 없습니다. 파일을 수정한 뒤 `chrome://extensions` 또는 `edge://extensions`에서 이 확장 프로그램 카드의 새로고침 버튼을 누르고, LinkedIn 탭을 새로고침하면 됩니다.
+
+Chrome 웹 스토어에 올릴 파일은 `scripts/package.sh`를 실행하면 `dist/image-post-saver-<버전>.zip`으로 만들어집니다. 스토어 등록 정보와 이미지는 `store/` 폴더에 있습니다.
 
 | 파일 | 역할 |
 |---|---|

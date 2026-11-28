@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-A Chrome / Microsoft Edge extension that downloads images from LinkedIn posts and saves each post's text as a Markdown file next to the image.
+A Chrome / Microsoft Edge extension that downloads images from LinkedIn posts and saves each post's text as a Markdown file next to the image. In the browser it's named **Image & Post Saver for LinkedIn**.
 
 ![Download button on a LinkedIn post image](docs/images/download-button.png)
 
@@ -39,7 +39,7 @@ Hover over an image in a post and click the round download button. A spinner sho
 ### Download several images
 
 1. Scroll through the feed so the images you want are loaded.
-2. Click the LinkedIn2Images icon in the toolbar. All detected images are selected by default.
+2. Click the extension's icon (Image & Post Saver) in the toolbar. All detected images are selected by default.
 3. Click an image to toggle it, use **All** to select or deselect everything, or click the rescan button to look for new images.
 4. Click **Download Selected**.
 
@@ -91,11 +91,9 @@ Line breaks are kept, mentions and links become Markdown links, and hashtags sta
 | Permission | Why |
 |---|---|
 | `downloads` | Save images and Markdown files |
-| `activeTab` | Let the popup read the images on the current tab |
-| `https://www.linkedin.com/*` | Run the content script on LinkedIn pages |
-| `https://media.licdn.com/*` | LinkedIn's image server |
+| `https://www.linkedin.com/*` | Run on LinkedIn pages: add download buttons and read the text of the post you save |
 
-Everything runs locally in your browser. The extension doesn't send any data anywhere; the only network requests it makes are the image downloads themselves.
+Everything runs locally in your browser. The extension doesn't send any data anywhere; the only network requests it makes are the image downloads themselves. See the [privacy policy](PRIVACY.md).
 
 ## Limitations
 
@@ -108,6 +106,8 @@ Everything runs locally in your browser. The extension doesn't send any data any
 ## Development
 
 There's no build step — edit the files and click the reload button on the extension's card in `chrome://extensions` / `edge://extensions`, then reload the LinkedIn tab.
+
+To build the Chrome Web Store package, run `scripts/package.sh`; it writes `dist/image-post-saver-<version>.zip`. The store listing text and images are in `store/`.
 
 | File | Role |
 |---|---|

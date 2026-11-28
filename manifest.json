@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "LinkedIn2Images",
+  "name": "Image & Post Saver for LinkedIn",
   "version": "1.0.0",
-  "description": "Download images from LinkedIn feed posts easily",
-  "permissions": ["downloads", "activeTab"],
+  "description": "Download images from LinkedIn posts and save each post's text as a Markdown file with the same name.",
+  "homepage_url": "https://github.com/extox/LinkedIn2Images",
+  "permissions": ["downloads"],
   "host_permissions": [
-    "https://www.linkedin.com/*",
-    "https://media.licdn.com/*"
+    "https://www.linkedin.com/*"
   ],
   "background": {
     "service_worker": "background.js"

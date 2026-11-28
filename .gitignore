@@ -3,3 +3,6 @@
 
 # OS files
 .DS_Store
+
+# Store package build output
+dist/
