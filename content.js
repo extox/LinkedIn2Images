@@ -177,7 +177,7 @@
 
   function findPostLink(img) {
     for (let el = img; el; el = el.parentElement) {
-      if (el.tagName === "A" && POST_URN_RE.test(el.getAttribute("href") || "")) return el;
+      if (isPostLink(el)) return el;
     }
     return null;
   }
@@ -208,16 +208,21 @@
     return root ? { root, urn: "", fromLink: false } : null;
   }
 
+  function isPostLink(el) {
+    return el.tagName === "A" && POST_URN_RE.test(el.getAttribute("href") || "");
+  }
+
   // For cards without semantic class names: the element holding the most
-  // direct text (mentions inside it are links, so links themselves and
-  // anything inside a link or button are skipped as candidates).
+  // direct text. Text inside other links (mentions, profiles) or buttons is
+  // skipped, but not text inside a link to the post itself, since the post
+  // link may wrap the whole card.
   function findLongestTextBlock(root) {
     let best = null;
     let bestLen = 0;
     for (const el of root.querySelectorAll("*")) {
       if (SKIP_TAGS.has(el.localName) || isInComments(el, root)) continue;
       const wrapper = el.closest("a, button");
-      if (wrapper && root.contains(wrapper)) continue;
+      if (wrapper && root.contains(wrapper) && !isPostLink(wrapper)) continue;
       let own = 0;
       for (const node of el.childNodes) {
         if (node.nodeType === Node.TEXT_NODE) own += node.textContent.trim().length;
