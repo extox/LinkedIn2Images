@@ -30,7 +30,7 @@ Save images from LinkedIn posts together with the post's text.
 • Batch download — open the toolbar popup, pick the images you want, and download them together.
 • Post text as Markdown — each image is saved with a .md file of the same name containing the post's text, author, and a link to the post.
 • Full text of long posts — posts truncated with "…more" are expanded before the text is saved.
-• Correct file types — jpg, png, gif, webp, avif, and svg are saved with the right extension.
+• Correct file extensions — each image is saved with the extension that matches its actual format.
 
 Files are saved to the "LinkedIn2Images" folder inside your Downloads folder.
 
@@ -49,7 +49,7 @@ LinkedIn 게시물의 이미지를 게시물 글과 함께 저장합니다.
 • 일괄 다운로드 — 툴바 팝업에서 원하는 이미지를 골라 한 번에 내려받습니다.
 • 게시물 글을 Markdown으로 — 이미지마다 같은 이름의 .md 파일에 게시물 글, 작성자, 원문 링크가 저장됩니다.
 • 긴 글도 전체 저장 — "…더보기"로 접힌 글은 펼친 뒤 저장합니다.
-• 실제 형식에 맞는 확장자 — jpg, png, gif, webp, avif, svg
+• 정확한 확장자 — 이미지는 실제 형식에 맞는 확장자로 저장됩니다.
 
 파일은 다운로드 폴더 안의 "LinkedIn2Images" 폴더에 저장됩니다.
 
