@@ -16,7 +16,15 @@ A Chrome / Microsoft Edge extension that downloads images from LinkedIn posts an
 
 ## Installation
 
-The extension isn't published in a store yet, so load it as an unpacked extension.
+### Chrome Web Store
+
+Install **Image & Post Saver for LinkedIn** from the [Chrome Web Store](https://chromewebstore.google.com/detail/image-post-saver-for-link/haahgmgpcfmopaoahlodcllaifcacgbe), then reload any LinkedIn tabs that were already open.
+
+Microsoft Edge can install it from the same page: open the link in Edge, click **Allow extensions from other stores** in the banner at the top, and then add the extension.
+
+### From source
+
+To run the latest code from this repository, load it as an unpacked extension.
 
 1. Get the code:
    ```sh

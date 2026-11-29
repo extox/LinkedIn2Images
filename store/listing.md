@@ -1,5 +1,8 @@
 # Chrome Web Store submission — Image & Post Saver for LinkedIn
 
+Published: <https://chromewebstore.google.com/detail/image-post-saver-for-link/haahgmgpcfmopaoahlodcllaifcacgbe>
+(item ID `haahgmgpcfmopaoahlodcllaifcacgbe`)
+
 Everything below is ready to paste into the Chrome Web Store Developer Dashboard
 (<https://chrome.google.com/webstore/devconsole>).
 

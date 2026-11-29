@@ -16,7 +16,15 @@ LinkedIn 게시물의 이미지를 내려받고, 게시물 글을 이미지 옆�
 
 ## 설치
 
-아직 스토어에 등록되지 않았으므로 압축해제된 확장 프로그램으로 불러옵니다.
+### Chrome 웹 스토어
+
+[Chrome 웹 스토어](https://chromewebstore.google.com/detail/image-post-saver-for-link/haahgmgpcfmopaoahlodcllaifcacgbe)에서 **Image & Post Saver for LinkedIn**을 설치한 뒤, 이미 열려 있던 LinkedIn 탭을 새로고침합니다.
+
+Microsoft Edge에서도 같은 페이지에서 설치할 수 있습니다. Edge로 링크를 열고, 위쪽 배너에서 **다른 스토어의 확장 허용**을 누른 뒤 확장 프로그램을 추가합니다.
+
+### 소스 코드로 설치
+
+이 저장소의 최신 코드를 쓰려면 압축해제된 확장 프로그램으로 불러옵니다.
 
 1. 코드를 받습니다:
    ```sh
